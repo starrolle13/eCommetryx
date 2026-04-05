@@ -1,0 +1,154 @@
+# eCommetryx
+
+**Premium eCommerce Profitability Dashboard for Walmart Sellers**
+
+eCommetryx is a full-stack SaaS analytics platform that connects to the Walmart Seller API, imports orders, tracks expenses, and delivers a premium analytics dashboard — comparable in quality to Stripe or Shopify analytics.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Tailwind CSS 4, Recharts, shadcn/ui |
+| Backend | Express 4, tRPC 11, Drizzle ORM |
+| Database | MySQL / TiDB |
+| Auth | Manus OAuth 2.0 |
+| Runtime | Node.js 22, TypeScript |
+| Testing | Vitest |
+
+---
+
+## Features
+
+### Dashboard
+- **KPI Cards** — Total Revenue, Customer Shipping, Total Expenses, Net Profit with % change indicators
+- **Revenue Trend Chart** — Area chart with daily/weekly/monthly grouping
+- **Profit vs Expenses Chart** — Dual-line chart showing revenue, expenses, and net profit over time
+- **Expense Breakdown** — Donut chart categorized by Advertising, Shipping, Software, etc.
+- **Category Spend Trends** — Stacked bar chart showing category contributions over time
+- **Order Volume Chart** — Bar chart showing order counts over time
+- **Date Filters** — 7 days, 30 days, 90 days, 1 year, with smooth chart transitions
+
+### Walmart Integration
+- Secure OAuth 2.0 token exchange with the Walmart Marketplace API
+- Encrypted credential storage (XOR + JWT_SECRET; upgrade to AES-256-GCM for production)
+- Order sync with configurable lookback period (1–365 days)
+- Token caching to minimize API calls
+
+### Expenses
+- Manual expense entry with category assignment
+- CSV bulk import (format: `description, amount, date, category, vendor`)
+- Full expense history with search and category filtering
+
+### Reports & Exports
+- P&L summary reports for any date range
+- CSV export for orders, expenses, and summary
+
+### Public Marketing Site
+- Home, Features, Pricing, About, Contact pages
+- Premium dark-themed design with Space Grotesk + Inter typography
+
+---
+
+## Project Structure
+
+```
+client/src/
+  pages/
+    Home.tsx          ← Landing page
+    Features.tsx      ← Features page
+    Pricing.tsx       ← Pricing page
+    About.tsx         ← About/use cases
+    Contact.tsx       ← Contact page
+    Login.tsx         ← Sign in page
+    Signup.tsx        ← Sign up page
+    app/
+      Dashboard.tsx   ← Main analytics dashboard
+      Walmart.tsx     ← Walmart connection & sync
+      Orders.tsx      ← Order history table
+      Expenses.tsx    ← Expense management
+      Reports.tsx     ← P&L reports
+      Exports.tsx     ← CSV export
+      Settings.tsx    ← Account & data settings
+  components/
+    AppLayout.tsx     ← Authenticated sidebar layout
+    PublicNav.tsx     ← Public navigation
+    PublicFooter.tsx  ← Public footer
+    ProtectedRoute.tsx ← Auth guard
+server/
+  routers.ts          ← tRPC procedures
+  db.ts               ← Drizzle query helpers
+  walmartTokenService.ts ← Walmart API integration
+drizzle/
+  schema.ts           ← Database schema (10 tables)
+```
+
+---
+
+## Environment Variables
+
+Copy `.env.example` to `.env` and fill in the values.
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | MySQL/TiDB connection string |
+| `JWT_SECRET` | Session cookie signing secret (min 32 chars) |
+| `VITE_APP_ID` | Manus OAuth application ID |
+| `OAUTH_SERVER_URL` | Manus OAuth backend URL |
+| `VITE_OAUTH_PORTAL_URL` | Manus login portal URL |
+
+Walmart credentials are stored **in the database** (encrypted), not in environment variables. Users enter them through the Walmart integration page.
+
+---
+
+## Getting Started
+
+```bash
+# Install dependencies
+pnpm install
+
+# Run database migrations
+pnpm drizzle-kit generate
+pnpm drizzle-kit migrate
+
+# Start development server
+pnpm dev
+```
+
+The app runs on `http://localhost:3000`.
+
+---
+
+## Running Tests
+
+```bash
+pnpm test
+```
+
+20 tests covering all tRPC procedures: auth, dashboard KPIs, revenue charts, expense CRUD, CSV import, Walmart connection, reports, and exports.
+
+---
+
+## Cloudflare Deployment
+
+See [CLOUDFLARE.md](./CLOUDFLARE.md) for step-by-step instructions on deploying to Cloudflare Workers and securely adding your Walmart API credentials as Cloudflare secrets.
+
+---
+
+## Security Notes
+
+- Walmart `clientSecret` is encrypted before database storage using XOR obfuscation keyed to `JWT_SECRET`. For production, replace with AES-256-GCM or a dedicated KMS.
+- All session cookies are `HttpOnly`, `Secure`, and `SameSite=None`.
+- tRPC `protectedProcedure` enforces authentication on all app routes.
+- Never commit `.env` files or expose `JWT_SECRET` in client-side code.
+
+---
+
+## License
+
+MIT
