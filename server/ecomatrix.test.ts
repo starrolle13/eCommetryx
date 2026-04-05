@@ -253,3 +253,33 @@ describe("settings", () => {
     expect(Array.isArray(result)).toBe(true);
   });
 });
+
+
+// ─── auth email signup/login ─────────────────────────────────────────────────
+describe("auth.emailSignup", () => {
+  it("creates a session and returns success", async () => {
+    const ctx = makeCtx({
+      res: {
+        setHeader: vi.fn(),
+        clearCookie: vi.fn(),
+      } as unknown as TrpcContext["res"],
+    });
+    const caller = appRouter.createCaller(ctx);
+    const result = await caller.auth.emailSignup({ email: "test@example.com", password: "password123" });
+    expect(result.success).toBe(true);
+  });
+});
+
+describe("auth.emailLogin", () => {
+  it("creates a session and returns success", async () => {
+    const ctx = makeCtx({
+      res: {
+        setHeader: vi.fn(),
+        clearCookie: vi.fn(),
+      } as unknown as TrpcContext["res"],
+    });
+    const caller = appRouter.createCaller(ctx);
+    const result = await caller.auth.emailLogin({ email: "test@example.com", password: "password123" });
+    expect(result.success).toBe(true);
+  });
+});

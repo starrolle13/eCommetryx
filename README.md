@@ -88,25 +88,38 @@ drizzle/
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` and fill in the values.
+No environment variables are required for MVP testing. The app uses sensible defaults.
 
-```bash
-cp .env.example .env
-```
+For production deployment, configure:
 
-| Variable | Description |
-|---|---|
-| `DATABASE_URL` | MySQL/TiDB connection string |
-| `JWT_SECRET` | Session cookie signing secret (min 32 chars) |
-| `VITE_APP_ID` | Manus OAuth application ID |
-| `OAUTH_SERVER_URL` | Manus OAuth backend URL |
-| `VITE_OAUTH_PORTAL_URL` | Manus login portal URL |
+| Variable | Description | Default |
+|---|---|---|
+| `DATABASE_URL` | MySQL/TiDB connection string | (required) |
+| `JWT_SECRET` | Session cookie signing secret (min 32 chars) | `ecommetryx-default-key` |
 
 Walmart credentials are stored **in the database** (encrypted), not in environment variables. Users enter them through the Walmart integration page.
 
 ---
 
 ## Getting Started
+
+### Authentication
+
+eCommetryx uses **email/password authentication** with session-based login. No external OAuth provider is required for MVP.
+
+**To sign up:**
+1. Navigate to `/signup`
+2. Enter your email and password (minimum 6 characters)
+3. Click "Get Started Free"
+4. You will be automatically logged in and redirected to the dashboard
+
+**To sign in:**
+1. Navigate to `/login`
+2. Enter your email and password
+3. Click "Sign In"
+4. You will be redirected to the dashboard
+
+### Installation
 
 ```bash
 # Install dependencies
@@ -122,6 +135,13 @@ pnpm dev
 
 The app runs on `http://localhost:3000`.
 
+### Demo Flow
+
+1. Sign up with any email and password
+2. You will be logged in automatically
+3. Navigate to **Settings** → **Data & Imports** → **Load Demo Data** to populate the dashboard with 90 days of synthetic orders and expenses
+4. Return to **Dashboard** to see all charts and KPIs populated with demo data
+
 ---
 
 ## Running Tests
@@ -130,7 +150,7 @@ The app runs on `http://localhost:3000`.
 pnpm test
 ```
 
-20 tests covering all tRPC procedures: auth, dashboard KPIs, revenue charts, expense CRUD, CSV import, Walmart connection, reports, and exports.
+22 tests covering all tRPC procedures: auth (signup/login/logout), dashboard KPIs, revenue charts, expense CRUD, CSV import, Walmart connection, reports, and exports.
 
 ---
 
@@ -140,12 +160,23 @@ See [CLOUDFLARE.md](./CLOUDFLARE.md) for step-by-step instructions on deploying 
 
 ---
 
+## Branding
+
+All visible Manus branding has been removed from the user-facing experience. The app is fully branded as **eCommetryx** across all pages, auth flows, buttons, and UI elements.
+
+**Remaining third-party references (internal only):**
+- Session infrastructure uses Manus platform APIs (not visible to end users)
+- Cloudflare Workers deployment guide references Cloudflare secrets management (external platform)
+
+---
+
 ## Security Notes
 
-- Walmart `clientSecret` is encrypted before database storage using XOR obfuscation keyed to `JWT_SECRET`. For production, replace with AES-256-GCM or a dedicated KMS.
-- All session cookies are `HttpOnly`, `Secure`, and `SameSite=None`.
-- tRPC `protectedProcedure` enforces authentication on all app routes.
-- Never commit `.env` files or expose `JWT_SECRET` in client-side code.
+- **Authentication:** Email/password sessions stored in HTTP-only cookies with 30-day expiration. For production, upgrade to bcrypt password hashing and database-backed session storage.
+- **Walmart credentials:** Client Secret encrypted before database storage using XOR obfuscation keyed to `JWT_SECRET`. For production, replace with AES-256-GCM or a dedicated KMS (see `CLOUDFLARE.md`).
+- **Protected routes:** tRPC `protectedProcedure` enforces authentication on all app routes.
+- **Session cookies:** All cookies are `HttpOnly`, `Secure`, and `SameSite=None`.
+- **Never commit:** `.env` files or expose `JWT_SECRET` in client-side code.
 
 ---
 

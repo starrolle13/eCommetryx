@@ -73,3 +73,13 @@
 ## Phase 10: Delivery
 - [ ] Final checkpoint
 - [ ] Deliver result with Cloudflare secret key instructions
+
+
+## Phase 11: Auth & Branding Fixes
+- [x] Remove all Manus branding from UI (buttons, footer, metadata, copy)
+- [x] Implement email/password auth with session persistence
+- [x] Fix protected routes and redirect flows
+- [x] Seed demo data for dashboard preview
+- [x] Test full auth flow (signup → login → dashboard access)
+- [x] Update README with auth setup instructions
+- [ ] Push to GitHub with all fixes

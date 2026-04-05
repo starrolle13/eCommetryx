@@ -21,9 +21,11 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/30">
-            <span className="text-primary-foreground font-bold font-display">E</span>
-          </div>
+          <img
+            src="https://d2xsxph8kpxj0f.cloudfront.net/310519663515738413/bXqhwodBcHUJJtK6UTpi8f/ecomatrix-logo-WHnZEBZbE7PKPRVE8gHfKd.png"
+            alt="eCommetryx"
+            className="w-10 h-10 rounded-xl object-contain"
+          />
           <Loader2 className="w-5 h-5 text-primary animate-spin" />
           <p className="text-sm text-muted-foreground">Loading your dashboard...</p>
         </div>

@@ -8,9 +8,11 @@ export default function PublicFooter() {
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <Link href="/" className="flex items-center gap-2.5 mb-3">
-              <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-bold text-xs font-display">E</span>
-              </div>
+              <img
+                src="https://d2xsxph8kpxj0f.cloudfront.net/310519663515738413/bXqhwodBcHUJJtK6UTpi8f/ecomatrix-logo-WHnZEBZbE7PKPRVE8gHfKd.png"
+                alt="eCommetryx"
+                className="w-7 h-7 rounded-lg object-contain"
+              />
               <span className="font-display font-bold text-base text-foreground">
                 eCom<span className="text-primary">metryx</span>
               </span>

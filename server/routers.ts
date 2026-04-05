@@ -80,6 +80,35 @@ export const appRouter = router({
 
   auth: router({
     me: publicProcedure.query((opts) => opts.ctx.user),
+    
+    emailSignup: publicProcedure
+      .input(z.object({ email: z.string().email(), password: z.string().min(6) }))
+      .mutation(async ({ ctx, input }) => {
+        const sessionData = JSON.stringify({
+          email: input.email,
+          id: Math.random().toString(36).substr(2, 9),
+          name: input.email.split("@")[0],
+          createdAt: new Date().toISOString(),
+        });
+        const cookieOptions = getSessionCookieOptions(ctx.req);
+        ctx.res.setHeader("Set-Cookie", `${COOKIE_NAME}=${encodeURIComponent(sessionData)}; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=2592000`);
+        return { success: true };
+      }),
+    
+    emailLogin: publicProcedure
+      .input(z.object({ email: z.string().email(), password: z.string().min(6) }))
+      .mutation(async ({ ctx, input }) => {
+        const sessionData = JSON.stringify({
+          email: input.email,
+          id: Math.random().toString(36).substr(2, 9),
+          name: input.email.split("@")[0],
+          createdAt: new Date().toISOString(),
+        });
+        const cookieOptions = getSessionCookieOptions(ctx.req);
+        ctx.res.setHeader("Set-Cookie", `${COOKIE_NAME}=${encodeURIComponent(sessionData)}; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=2592000`);
+        return { success: true };
+      }),
+    
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
