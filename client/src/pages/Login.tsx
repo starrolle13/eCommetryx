@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { Eye, EyeOff, ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,14 +15,15 @@ export default function Login() {
 
   const loginMutation = trpc.auth.emailLogin.useMutation({
     onSuccess: (data) => {
+      setLoading(false);
       if (data.success) {
         toast.success("Signed in successfully");
-        navigate("/app/dashboard");
+        setTimeout(() => navigate("/app/dashboard"), 500);
       }
     },
     onError: (error) => {
-      toast.error(error.message || "Sign in failed");
       setLoading(false);
+      toast.error(error.message || "Sign in failed");
     },
   });
 
